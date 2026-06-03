@@ -43,7 +43,7 @@ variable "pe_subnet_cidr" {
 variable "storage_account_name" {
   description = "The name of the Storage Account for the Function App. Must be globally unique, 3-24 characters."
   type        = string
-  default     = "saapimplatformdeveus" # Unique storage account name for East US
+  default     = "saapimplatformdeveus"
 }
 
 variable "plan_name" {
@@ -56,6 +56,12 @@ variable "function_app_name" {
   description = "The name of the Function App."
   type        = string
   default     = "func-apim-platform-dev-eastus"
+}
+
+variable "cosmos_account_name" {
+  description = "The name of the CosmosDB Account. Must be globally unique, 3-44 characters, numbers and lowercase letters only."
+  type        = string
+  default     = "cosmos-apim-platform-dev-eus"
 }
 
 variable "tags" {

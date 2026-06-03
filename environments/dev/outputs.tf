@@ -37,3 +37,8 @@ output "function_app_principal_id" {
   description = "The Principal ID of the Function App's System-Assigned Managed Identity."
   value       = module.function_app.principal_id
 }
+
+output "cosmosdb_endpoint" {
+  description = "The endpoint of the CosmosDB Database Account."
+  value       = module.cosmosdb.endpoint
+}
