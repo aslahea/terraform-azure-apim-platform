@@ -10,17 +10,17 @@ output "vnet_id" {
 
 output "apim_subnet_id" {
   description = "The ID of the Subnet allocated for API Management."
-  value       = module.subnet_apim.id
+  value       = module.subnet_apim.subnet_id
 }
 
 output "backend_subnet_id" {
   description = "The ID of the Subnet allocated for the Backend application."
-  value       = module.subnet_backend.id
+  value       = module.subnet_backend.subnet_id
 }
 
 output "pe_subnet_id" {
   description = "The ID of the Subnet allocated for Private Endpoints."
-  value       = module.subnet_pe.id
+  value       = module.subnet_pe.subnet_id
 }
 
 output "function_app_name" {

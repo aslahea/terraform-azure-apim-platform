@@ -209,17 +209,17 @@ module "nsg_pe" {
 # ==============================================================================
 
 resource "azurerm_subnet_network_security_group_association" "apim" {
-  subnet_id                 = module.subnet_apim.id
+  subnet_id                 = module.subnet_apim.subnet_id
   network_security_group_id = module.nsg_apim.id
 }
 
 resource "azurerm_subnet_network_security_group_association" "backend" {
-  subnet_id                 = module.subnet_backend.id
+  subnet_id                 = module.subnet_backend.subnet_id
   network_security_group_id = module.nsg_backend.id
 }
 
 resource "azurerm_subnet_network_security_group_association" "pe" {
-  subnet_id                 = module.subnet_pe.id
+  subnet_id                 = module.subnet_pe.subnet_id
   network_security_group_id = module.nsg_pe.id
 }
 
@@ -270,7 +270,7 @@ module "cosmosdb" {
   resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   vnet_id             = module.virtual_network.vnet_id
-  subnet_id           = module.subnet_pe.id
+  subnet_id           = module.subnet_pe.subnet_id
   tags                = var.tags
 }
 
@@ -286,7 +286,7 @@ module "function_app" {
   storage_account_name       = module.storage_account.name
   storage_account_access_key = module.storage_account.primary_access_key
   service_plan_id            = module.app_service_plan.id
-  subnet_id                  = module.subnet_backend.id # Outbound VNet integration
+  subnet_id                  = module.subnet_backend.subnet_id # Outbound VNet integration
 
   app_settings = {
     "COSMOS_DB_ENDPOINT"                    = module.cosmosdb.endpoint
@@ -308,7 +308,7 @@ module "apim" {
   apim_name           = var.apim_name
   resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
-  subnet_id           = module.subnet_apim.id                             # APIM VNet integration subnet
+  subnet_id           = module.subnet_apim.subnet_id                             # APIM VNet integration subnet
   backend_api_url     = "https://${module.function_app.default_hostname}" # Route to Function App
   tags                = var.tags
 }
