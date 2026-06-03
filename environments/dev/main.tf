@@ -242,9 +242,6 @@ module "app_service_plan" {
 # ==============================================================================
 # 8. CosmosDB Database & Private Endpoint
 # ==============================================================================
-# CosmosDB is created BEFORE the Function App. This establishes a clear dependency 
-# graph: Terraform provisions the database, resolves its private link IP, and then 
-# injects the secure connection details into the Function App's configuration.
 module "cosmosdb" {
   source = "../../modules/cosmosdb"
 
@@ -252,7 +249,7 @@ module "cosmosdb" {
   resource_group_name = module.resource_group.name
   location            = module.resource_group.location
   vnet_id             = module.virtual_network.id
-  subnet_id           = module.subnet_pe.id # snet-pe for isolation
+  subnet_id           = module.subnet_pe.id
   tags                = var.tags
 }
 
@@ -270,7 +267,6 @@ module "function_app" {
   service_plan_id            = module.app_service_plan.id
   subnet_id                  = module.subnet_backend.id # Outbound VNet integration
 
-  # Inject CosmosDB properties directly to resolve dependency flow.
   app_settings = {
     "COSMOS_DB_ENDPOINT"  = module.cosmosdb.endpoint
     "COSMOS_DB_KEY"       = module.cosmosdb.primary_key
@@ -279,4 +275,18 @@ module "function_app" {
   }
 
   tags = var.tags
+}
+
+# ==============================================================================
+# 10. API Management Service (Gateway)
+# ==============================================================================
+module "apim" {
+  source = "../../modules/apim"
+
+  apim_name           = var.apim_name
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+  subnet_id           = module.subnet_apim.id # APIM VNet integration subnet
+  backend_api_url     = "https://${module.function_app.default_hostname}" # Route to Function App
+  tags                = var.tags
 }

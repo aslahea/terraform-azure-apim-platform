@@ -1,0 +1,21 @@
+<policies>
+    <inbound>
+        <base />
+        <!-- Enforce Microsoft Entra ID Token validation. Client must present OAuth token in Authorization header -->
+        <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized. Missing or invalid JSON Web Token.">
+            <openid-config url="https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration" />
+            <audiences>
+                <audience>https://api.platform.azure.com</audience>
+            </audiences>
+        </validate-jwt>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

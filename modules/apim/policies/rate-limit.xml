@@ -1,0 +1,16 @@
+<policies>
+    <inbound>
+        <base />
+        <!-- Rate limit based on IP address: Max 100 requests per 60 seconds -->
+        <rate-limit-by-key calls="100" renewal-period="60" counter-key="@(context.Request.IpAddress)" increment-condition="@(context.Response.StatusCode < 400)" />
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

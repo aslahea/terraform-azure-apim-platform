@@ -42,3 +42,13 @@ output "cosmosdb_endpoint" {
   description = "The endpoint of the CosmosDB Database Account."
   value       = module.cosmosdb.endpoint
 }
+
+output "apim_gateway_url" {
+  description = "The gateway URL of the API Management Service."
+  value       = module.apim.gateway_url
+}
+
+output "apim_public_ip" {
+  description = "The public IP addresses of the API Management Service."
+  value       = module.apim.public_ip_addresses
+}

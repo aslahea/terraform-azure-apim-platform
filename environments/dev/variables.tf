@@ -64,6 +64,12 @@ variable "cosmos_account_name" {
   default     = "cosmos-apim-platform-dev-eus"
 }
 
+variable "apim_name" {
+  description = "The name of the API Management Service. Must be globally unique, lowercase, alphanumeric, 3-50 characters."
+  type        = string
+  default     = "apim-apim-platform-dev-eus"
+}
+
 variable "tags" {
   description = "A map of common tags to apply to all resources."
   type        = map(string)
