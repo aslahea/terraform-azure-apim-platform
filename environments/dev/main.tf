@@ -35,23 +35,23 @@ module "virtual_network" {
 # ==============================================================================
 
 # APIM Subnet
-module "subnet_apim" {
+module "apim_subnet" {
   source = "../../modules/subnet"
 
-  subnet_name         = "snet-apim"
-  resource_group_name = module.resource_group.resource_group_name
-  vnet_name           = module.virtual_network.vnet_name
-  address_prefixes    = [var.apim_subnet_cidr]
+  subnet_name          = var.apim_subnet_name
+  resource_group_name  = module.resource_group.resource_group_name
+  vnet_name            = module.virtual_network.vnet_name
+  address_prefixes     = var.apim_subnet_prefix
 }
 
 # Backend Subnet (Delegated to Server Farms for Function App Integration)
-module "subnet_backend" {
+module "backend_subnet" {
   source = "../../modules/subnet"
 
-  subnet_name         = "snet-backend"
-  resource_group_name = module.resource_group.resource_group_name
-  vnet_name           = module.virtual_network.vnet_name
-  address_prefixes    = [var.backend_subnet_cidr]
+  subnet_name          = var.backend_subnet_name
+  resource_group_name  = module.resource_group.resource_group_name
+  vnet_name            = module.virtual_network.vnet_name
+  address_prefixes     = var.backend_subnet_prefix
 
   delegation = {
     name = "function-app-delegation"
@@ -63,13 +63,13 @@ module "subnet_backend" {
 }
 
 # Database / Private Endpoint Subnet
-module "subnet_pe" {
+module "database_subnet" {
   source = "../../modules/subnet"
 
-  subnet_name                               = "snet-pe"
+  subnet_name                               = var.database_subnet_name
   resource_group_name                       = module.resource_group.resource_group_name
   vnet_name                                 = module.virtual_network.vnet_name
-  address_prefixes                          = [var.pe_subnet_cidr]
+  address_prefixes                          = var.database_subnet_prefix
   private_endpoint_network_policies_enabled = true
 }
 
@@ -141,7 +141,7 @@ module "nsg_backend" {
       protocol                   = "Tcp"
       source_port_range          = "*"
       destination_port_ranges    = ["80", "443"]
-      source_address_prefix      = var.apim_subnet_cidr
+      source_address_prefix      = var.apim_subnet_prefix[0]
       destination_address_prefix = "*"
     },
     {
@@ -176,7 +176,7 @@ module "nsg_pe" {
       protocol                   = "Tcp"
       source_port_range          = "*"
       destination_port_ranges    = ["443", "10250", "10251", "10252", "10253", "10254", "10255"]
-      source_address_prefix      = var.backend_subnet_cidr
+      source_address_prefix      = var.backend_subnet_prefix[0]
       destination_address_prefix = "*"
     },
     {
@@ -209,17 +209,17 @@ module "nsg_pe" {
 # ==============================================================================
 
 resource "azurerm_subnet_network_security_group_association" "apim" {
-  subnet_id                 = module.subnet_apim.subnet_id
+  subnet_id                 = module.apim_subnet.subnet_id
   network_security_group_id = module.nsg_apim.id
 }
 
 resource "azurerm_subnet_network_security_group_association" "backend" {
-  subnet_id                 = module.subnet_backend.subnet_id
+  subnet_id                 = module.backend_subnet.subnet_id
   network_security_group_id = module.nsg_backend.id
 }
 
 resource "azurerm_subnet_network_security_group_association" "pe" {
-  subnet_id                 = module.subnet_pe.subnet_id
+  subnet_id                 = module.database_subnet.subnet_id
   network_security_group_id = module.nsg_pe.id
 }
 
@@ -270,7 +270,7 @@ module "cosmosdb" {
   resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   vnet_id             = module.virtual_network.vnet_id
-  subnet_id           = module.subnet_pe.subnet_id
+  subnet_id           = module.database_subnet.subnet_id
   tags                = var.tags
 }
 
@@ -286,7 +286,7 @@ module "function_app" {
   storage_account_name       = module.storage_account.name
   storage_account_access_key = module.storage_account.primary_access_key
   service_plan_id            = module.app_service_plan.id
-  subnet_id                  = module.subnet_backend.subnet_id # Outbound VNet integration
+  subnet_id                  = module.backend_subnet.subnet_id # Outbound VNet integration
 
   app_settings = {
     "COSMOS_DB_ENDPOINT"                    = module.cosmosdb.endpoint
@@ -308,7 +308,7 @@ module "apim" {
   apim_name           = var.apim_name
   resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
-  subnet_id           = module.subnet_apim.subnet_id                             # APIM VNet integration subnet
+  subnet_id           = module.apim_subnet.subnet_id                             # APIM VNet integration subnet
   backend_api_url     = "https://${module.function_app.default_hostname}" # Route to Function App
   tags                = var.tags
 }
@@ -336,22 +336,28 @@ variable "vnet_address_space" {
   default     = ["10.0.0.0/16"]
 }
 
-variable "apim_subnet_cidr" {
-  description = "Subnet CIDR for API Management."
-  type        = string
-  default     = "10.0.1.0/24"
+variable "apim_subnet_name" {
+  type = string
 }
 
-variable "backend_subnet_cidr" {
-  description = "Subnet CIDR for Backend Application integration."
-  type        = string
-  default     = "10.0.2.0/24"
+variable "backend_subnet_name" {
+  type = string
 }
 
-variable "pe_subnet_cidr" {
-  description = "Subnet CIDR for Private Endpoints."
-  type        = string
-  default     = "10.0.3.0/24"
+variable "database_subnet_name" {
+  type = string
+}
+
+variable "apim_subnet_prefix" {
+  type = list(string)
+}
+
+variable "backend_subnet_prefix" {
+  type = list(string)
+}
+
+variable "database_subnet_prefix" {
+  type = list(string)
 }
 
 variable "storage_account_name" {
