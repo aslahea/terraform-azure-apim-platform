@@ -1,0 +1,26 @@
+# Resource Configuration
+resource_group_name  = "rg-apim-platform-dev-eastus"
+location             = "eastus"
+vnet_name            = "vnet-apim-platform-dev-eastus"
+vnet_address_space   = ["10.0.0.0/16"]
+
+# Subnet Configurations
+apim_subnet_cidr     = "10.0.1.0/24"
+backend_subnet_cidr  = "10.0.2.0/24"
+pe_subnet_cidr       = "10.0.3.0/24"
+
+# Service Configurations
+storage_account_name = "saapimplatformdeveus"
+plan_name            = "asp-apim-platform-dev-eastus"
+function_app_name    = "func-apim-platform-dev-eastus"
+cosmos_account_name  = "cosmos-apim-platform-dev-eus"
+apim_name            = "apim-apim-platform-dev-eus"
+workspace_name       = "law-apim-platform-dev-eastus"
+insights_name        = "appi-apim-platform-dev-eastus"
+
+# Tagging Schema
+tags = {
+  Environment = "Development"
+  Project     = "APIM Platform"
+  ManagedBy   = "Terraform"
+}
