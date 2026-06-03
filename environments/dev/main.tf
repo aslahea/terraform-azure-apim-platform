@@ -38,20 +38,20 @@ module "virtual_network" {
 module "apim_subnet" {
   source = "../../modules/subnet"
 
-  subnet_name          = var.apim_subnet_name
-  resource_group_name  = module.resource_group.resource_group_name
-  vnet_name            = module.virtual_network.vnet_name
-  address_prefixes     = var.apim_subnet_prefix
+  subnet_name         = var.apim_subnet_name
+  resource_group_name = module.resource_group.resource_group_name
+  vnet_name           = module.virtual_network.vnet_name
+  address_prefixes    = var.apim_subnet_prefix
 }
 
 # Backend Subnet (Delegated to Server Farms for Function App Integration)
 module "backend_subnet" {
   source = "../../modules/subnet"
 
-  subnet_name          = var.backend_subnet_name
-  resource_group_name  = module.resource_group.resource_group_name
-  vnet_name            = module.virtual_network.vnet_name
-  address_prefixes     = var.backend_subnet_prefix
+  subnet_name         = var.backend_subnet_name
+  resource_group_name = module.resource_group.resource_group_name
+  vnet_name           = module.virtual_network.vnet_name
+  address_prefixes    = var.backend_subnet_prefix
 
   delegation = {
     name = "function-app-delegation"
@@ -124,18 +124,19 @@ module "nsg_apim" {
 }
 
 # Backend Subnet NSG
-module "nsg_backend" {
+module "backend_nsg" {
   source = "../../modules/network-security-group"
 
-  nsg_name            = "nsg-backend"
-  resource_group_name = module.resource_group.resource_group_name
-  location            = module.resource_group.location
-  tags                = var.tags
+  nsg_name             = var.backend_nsg_name
+  resource_group_name  = module.resource_group.resource_group_name
+  location             = var.location
+  enable_backend_rules = true
+  tags                 = local.common_tags
 
   rules = [
     {
       name                       = "Allow-APIM-Subnet-Inbound"
-      priority                   = 100
+      priority                   = 120
       direction                  = "Inbound"
       access                     = "Allow"
       protocol                   = "Tcp"
@@ -210,17 +211,17 @@ module "nsg_pe" {
 
 resource "azurerm_subnet_network_security_group_association" "apim" {
   subnet_id                 = module.apim_subnet.subnet_id
-  network_security_group_id = module.nsg_apim.id
+  network_security_group_id = module.nsg_apim.nsg_id
 }
 
 resource "azurerm_subnet_network_security_group_association" "backend" {
   subnet_id                 = module.backend_subnet.subnet_id
-  network_security_group_id = module.nsg_backend.id
+  network_security_group_id = module.backend_nsg.nsg_id
 }
 
 resource "azurerm_subnet_network_security_group_association" "pe" {
   subnet_id                 = module.database_subnet.subnet_id
-  network_security_group_id = module.nsg_pe.id
+  network_security_group_id = module.nsg_pe.nsg_id
 }
 
 # ==============================================================================
@@ -308,7 +309,7 @@ module "apim" {
   apim_name           = var.apim_name
   resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
-  subnet_id           = module.apim_subnet.subnet_id                             # APIM VNet integration subnet
+  subnet_id           = module.apim_subnet.subnet_id                      # APIM VNet integration subnet
   backend_api_url     = "https://${module.function_app.default_hostname}" # Route to Function App
   tags                = var.tags
 }
@@ -358,6 +359,10 @@ variable "backend_subnet_prefix" {
 
 variable "database_subnet_prefix" {
   type = list(string)
+}
+
+variable "backend_nsg_name" {
+  type = string
 }
 
 variable "storage_account_name" {

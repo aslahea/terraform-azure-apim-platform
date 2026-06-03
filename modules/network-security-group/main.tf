@@ -1,4 +1,4 @@
-resource "azurerm_network_security_group" "nsg" {
+resource "azurerm_network_security_group" "this" {
   name                = var.nsg_name
   location            = var.location
   resource_group_name = var.resource_group_name
@@ -24,6 +24,36 @@ resource "azurerm_network_security_group" "nsg" {
   }
 }
 
+resource "azurerm_network_security_rule" "allow_ssh" {
+  count                       = var.enable_backend_rules ? 1 : 0
+  name                        = "allow-ssh"
+  priority                    = 100
+  direction                   = "Inbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "22"
+  source_address_prefix       = "*"
+  destination_address_prefix  = "*"
+  resource_group_name         = var.resource_group_name
+  network_security_group_name = azurerm_network_security_group.this.name
+}
+
+resource "azurerm_network_security_rule" "allow_backend_api" {
+  count                       = var.enable_backend_rules ? 1 : 0
+  name                        = "allow-backend-api"
+  priority                    = 110
+  direction                   = "Inbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "5000"
+  source_address_prefix       = "*"
+  destination_address_prefix  = "*"
+  resource_group_name         = var.resource_group_name
+  network_security_group_name = azurerm_network_security_group.this.name
+}
+
 # ==========================================
 # Variables
 # ==========================================
@@ -40,6 +70,12 @@ variable "resource_group_name" {
 variable "location" {
   description = "The Azure region where the Network Security Group will be created."
   type        = string
+}
+
+variable "enable_backend_rules" {
+  description = "Whether to enable default SSH and Flask API security rules."
+  type        = bool
+  default     = false
 }
 
 variable "rules" {
