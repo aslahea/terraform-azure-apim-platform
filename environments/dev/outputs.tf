@@ -52,3 +52,9 @@ output "apim_public_ip" {
   description = "The public IP addresses of the API Management Service."
   value       = module.apim.public_ip_addresses
 }
+
+output "application_insights_connection_string" {
+  description = "The connection string for Application Insights."
+  value       = module.monitoring.connection_string
+  sensitive   = true
+}

@@ -216,7 +216,20 @@ resource "azurerm_subnet_network_security_group_association" "pe" {
 }
 
 # ==============================================================================
-# 6. Storage Account (Function Backend)
+# 6. Centralized Monitoring (Log Analytics & Application Insights)
+# ==============================================================================
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  workspace_name      = var.workspace_name
+  insights_name       = var.insights_name
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+  tags                = var.tags
+}
+
+# ==============================================================================
+# 7. Storage Account (Function Backend)
 # ==============================================================================
 module "storage_account" {
   source = "../../modules/storage-account"
@@ -228,7 +241,7 @@ module "storage_account" {
 }
 
 # ==============================================================================
-# 7. App Service Plan
+# 8. App Service Plan
 # ==============================================================================
 module "app_service_plan" {
   source = "../../modules/app-service-plan"
@@ -240,7 +253,7 @@ module "app_service_plan" {
 }
 
 # ==============================================================================
-# 8. CosmosDB Database & Private Endpoint
+# 9. CosmosDB Database & Private Endpoint
 # ==============================================================================
 module "cosmosdb" {
   source = "../../modules/cosmosdb"
@@ -254,7 +267,7 @@ module "cosmosdb" {
 }
 
 # ==============================================================================
-# 9. Function App
+# 10. Function App
 # ==============================================================================
 module "function_app" {
   source = "../../modules/function-app"
@@ -268,17 +281,18 @@ module "function_app" {
   subnet_id                  = module.subnet_backend.id # Outbound VNet integration
 
   app_settings = {
-    "COSMOS_DB_ENDPOINT"  = module.cosmosdb.endpoint
-    "COSMOS_DB_KEY"       = module.cosmosdb.primary_key
-    "COSMOS_DB_DATABASE"  = module.cosmosdb.database_name
-    "COSMOS_DB_CONTAINER" = module.cosmosdb.container_name
+    "COSMOS_DB_ENDPOINT"                    = module.cosmosdb.endpoint
+    "COSMOS_DB_KEY"                         = module.cosmosdb.primary_key
+    "COSMOS_DB_DATABASE"                    = module.cosmosdb.database_name
+    "COSMOS_DB_CONTAINER"                   = module.cosmosdb.container_name
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.monitoring.connection_string
   }
 
   tags = var.tags
 }
 
 # ==============================================================================
-# 10. API Management Service (Gateway)
+# 11. API Management Service (Gateway)
 # ==============================================================================
 module "apim" {
   source = "../../modules/apim"

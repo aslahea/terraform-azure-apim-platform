@@ -70,6 +70,18 @@ variable "apim_name" {
   default     = "apim-apim-platform-dev-eus"
 }
 
+variable "workspace_name" {
+  description = "The name of the Log Analytics Workspace."
+  type        = string
+  default     = "law-apim-platform-dev-eastus"
+}
+
+variable "insights_name" {
+  description = "The name of the Application Insights instance."
+  type        = string
+  default     = "appi-apim-platform-dev-eastus"
+}
+
 variable "tags" {
   description = "A map of common tags to apply to all resources."
   type        = map(string)
