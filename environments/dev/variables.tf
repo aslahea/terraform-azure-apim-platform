@@ -40,6 +40,24 @@ variable "pe_subnet_cidr" {
   default     = "10.0.3.0/24"
 }
 
+variable "storage_account_name" {
+  description = "The name of the Storage Account for the Function App. Must be globally unique, 3-24 characters."
+  type        = string
+  default     = "saapimplatformdeveus" # Unique storage account name for East US
+}
+
+variable "plan_name" {
+  description = "The name of the App Service Plan."
+  type        = string
+  default     = "asp-apim-platform-dev-eastus"
+}
+
+variable "function_app_name" {
+  description = "The name of the Function App."
+  type        = string
+  default     = "func-apim-platform-dev-eastus"
+}
+
 variable "tags" {
   description = "A map of common tags to apply to all resources."
   type        = map(string)

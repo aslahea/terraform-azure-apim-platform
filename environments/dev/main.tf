@@ -214,3 +214,43 @@ resource "azurerm_subnet_network_security_group_association" "pe" {
   subnet_id                 = module.subnet_pe.id
   network_security_group_id = module.nsg_pe.id
 }
+
+# ==============================================================================
+# 6. Storage Account (Function Backend)
+# ==============================================================================
+module "storage_account" {
+  source = "../../modules/storage-account"
+
+  storage_account_name = var.storage_account_name
+  resource_group_name  = module.resource_group.name
+  location             = module.resource_group.location
+  tags                 = var.tags
+}
+
+# ==============================================================================
+# 7. App Service Plan
+# ==============================================================================
+module "app_service_plan" {
+  source = "../../modules/app-service-plan"
+
+  plan_name           = var.plan_name
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+  tags                = var.tags
+}
+
+# ==============================================================================
+# 8. Function App
+# ==============================================================================
+module "function_app" {
+  source = "../../modules/function-app"
+
+  function_app_name          = var.function_app_name
+  resource_group_name        = module.resource_group.name
+  location                   = module.resource_group.location
+  storage_account_name       = module.storage_account.name
+  storage_account_access_key = module.storage_account.primary_access_key
+  service_plan_id            = module.app_service_plan.id
+  subnet_id                  = module.subnet_backend.id # Outbound VNet integration
+  tags                       = var.tags
+}

@@ -22,3 +22,18 @@ output "pe_subnet_id" {
   description = "The ID of the Subnet allocated for Private Endpoints."
   value       = module.subnet_pe.id
 }
+
+output "function_app_name" {
+  description = "The name of the backend Function App."
+  value       = module.function_app.name
+}
+
+output "function_app_hostname" {
+  description = "The default hostname of the Function App."
+  value       = module.function_app.default_hostname
+}
+
+output "function_app_principal_id" {
+  description = "The Principal ID of the Function App's System-Assigned Managed Identity."
+  value       = module.function_app.principal_id
+}
