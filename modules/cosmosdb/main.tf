@@ -36,7 +36,7 @@ resource "azurerm_cosmosdb_sql_container" "container" {
   resource_group_name = var.resource_group_name
   account_name        = azurerm_cosmosdb_account.db_account.name
   database_name       = azurerm_cosmosdb_sql_database.db.name
-  partition_key_path  = var.partition_key_path
+  partition_key_paths = [var.partition_key_path]
   throughput          = 400 # Lowest manual throughput to minimize cost in dev
 }
 

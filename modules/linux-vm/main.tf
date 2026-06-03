@@ -5,11 +5,11 @@ resource "tls_private_key" "ssh_key" {
 }
 
 resource "azurerm_linux_virtual_machine" "vm" {
-  name                = var.vm_name
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  size                = var.size
-  admin_username      = var.admin_username
+  name                  = var.vm_name
+  resource_group_name   = var.resource_group_name
+  location              = var.location
+  size                  = var.size
+  admin_username        = var.admin_username
   network_interface_ids = var.nic_ids
 
   admin_ssh_key {

@@ -58,3 +58,15 @@ output "application_insights_connection_string" {
   value       = module.monitoring.connection_string
   sensitive   = true
 }
+
+output "environment" {
+  value = var.environment
+}
+
+output "location" {
+  value = var.location
+}
+
+output "project_name" {
+  value = var.project_name
+}

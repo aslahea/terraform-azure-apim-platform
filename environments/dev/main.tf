@@ -1,3 +1,11 @@
+locals {
+  common_tags = {
+    environment = var.environment
+    project     = var.project_name
+    managed_by  = "terraform"
+  }
+}
+
 # ==============================================================================
 # 1. Resource Group
 # ==============================================================================
@@ -33,7 +41,7 @@ module "subnet_apim" {
   subnet_name         = "snet-apim"
   resource_group_name = module.resource_group.name
   vnet_name           = module.virtual_network.name
-  address_prefixes     = [var.apim_subnet_cidr]
+  address_prefixes    = [var.apim_subnet_cidr]
 }
 
 # Backend Subnet (Delegated to Server Farms for Function App Integration)
@@ -43,7 +51,7 @@ module "subnet_backend" {
   subnet_name         = "snet-backend"
   resource_group_name = module.resource_group.name
   vnet_name           = module.virtual_network.name
-  address_prefixes     = [var.backend_subnet_cidr]
+  address_prefixes    = [var.backend_subnet_cidr]
 
   delegation = {
     name = "function-app-delegation"
@@ -161,37 +169,37 @@ module "nsg_pe" {
 
   rules = [
     {
-      name                         = "Allow-Backend-Subnet-Inbound"
-      priority                     = 100
-      direction                    = "Inbound"
-      access                       = "Allow"
-      protocol                     = "Tcp"
-      source_port_range            = "*"
-      destination_port_ranges      = ["443", "10250", "10251", "10252", "10253", "10254", "10255"]
-      source_address_prefix        = var.backend_subnet_cidr
-      destination_address_prefix   = "*"
+      name                       = "Allow-Backend-Subnet-Inbound"
+      priority                   = 100
+      direction                  = "Inbound"
+      access                     = "Allow"
+      protocol                   = "Tcp"
+      source_port_range          = "*"
+      destination_port_ranges    = ["443", "10250", "10251", "10252", "10253", "10254", "10255"]
+      source_address_prefix      = var.backend_subnet_cidr
+      destination_address_prefix = "*"
     },
     {
-      name                         = "Deny-All-Inbound"
-      priority                     = 1000
-      direction                    = "Inbound"
-      access                       = "Deny"
-      protocol                     = "*"
-      source_port_range            = "*"
-      destination_port_range       = "*"
-      source_address_prefix        = "*"
-      destination_address_prefix   = "*"
+      name                       = "Deny-All-Inbound"
+      priority                   = 1000
+      direction                  = "Inbound"
+      access                     = "Deny"
+      protocol                   = "*"
+      source_port_range          = "*"
+      destination_port_range     = "*"
+      source_address_prefix      = "*"
+      destination_address_prefix = "*"
     },
     {
-      name                         = "Deny-Outbound-Internet"
-      priority                     = 110
-      direction                    = "Outbound"
-      access                       = "Deny"
-      protocol                     = "*"
-      source_port_range            = "*"
-      destination_port_range       = "*"
-      source_address_prefix        = "*"
-      destination_address_prefix   = "Internet"
+      name                       = "Deny-Outbound-Internet"
+      priority                   = 110
+      direction                  = "Outbound"
+      access                     = "Deny"
+      protocol                   = "*"
+      source_port_range          = "*"
+      destination_port_range     = "*"
+      source_address_prefix      = "*"
+      destination_address_prefix = "Internet"
     }
   ]
 }
@@ -300,7 +308,7 @@ module "apim" {
   apim_name           = var.apim_name
   resource_group_name = module.resource_group.name
   location            = module.resource_group.location
-  subnet_id           = module.subnet_apim.id # APIM VNet integration subnet
+  subnet_id           = module.subnet_apim.id                             # APIM VNet integration subnet
   backend_api_url     = "https://${module.function_app.default_hostname}" # Route to Function App
   tags                = var.tags
 }
@@ -396,4 +404,14 @@ variable "tags" {
     Project     = "APIM Platform"
     ManagedBy   = "Terraform"
   }
+}
+
+variable "environment" {
+  description = "Environment name"
+  type        = string
+}
+
+variable "project_name" {
+  description = "Project name"
+  type        = string
 }
