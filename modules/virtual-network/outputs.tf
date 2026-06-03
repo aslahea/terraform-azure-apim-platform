@@ -1,14 +1,11 @@
-output "id" {
-  description = "The ID of the Virtual Network."
-  value       = azurerm_virtual_network.vnet.id
+output "vnet_id" {
+  value = azurerm_virtual_network.this.id
 }
 
-output "name" {
-  description = "The name of the Virtual Network."
-  value       = azurerm_virtual_network.vnet.name
+output "vnet_name" {
+  value = azurerm_virtual_network.this.name
 }
 
 output "address_space" {
-  description = "The list of address spaces associated with the Virtual Network."
-  value       = azurerm_virtual_network.vnet.address_space
+  value = azurerm_virtual_network.this.address_space
 }

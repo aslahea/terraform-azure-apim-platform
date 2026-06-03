@@ -5,7 +5,7 @@ output "resource_group_name" {
 
 output "vnet_id" {
   description = "The ID of the Virtual Network."
-  value       = module.virtual_network.id
+  value       = module.virtual_network.vnet_id
 }
 
 output "apim_subnet_id" {

@@ -40,7 +40,7 @@ module "subnet_apim" {
 
   subnet_name         = "snet-apim"
   resource_group_name = module.resource_group.resource_group_name
-  vnet_name           = module.virtual_network.name
+  vnet_name           = module.virtual_network.vnet_name
   address_prefixes    = [var.apim_subnet_cidr]
 }
 
@@ -50,7 +50,7 @@ module "subnet_backend" {
 
   subnet_name         = "snet-backend"
   resource_group_name = module.resource_group.resource_group_name
-  vnet_name           = module.virtual_network.name
+  vnet_name           = module.virtual_network.vnet_name
   address_prefixes    = [var.backend_subnet_cidr]
 
   delegation = {
@@ -68,7 +68,7 @@ module "subnet_pe" {
 
   subnet_name                               = "snet-pe"
   resource_group_name                       = module.resource_group.resource_group_name
-  vnet_name                                 = module.virtual_network.name
+  vnet_name                                 = module.virtual_network.vnet_name
   address_prefixes                          = [var.pe_subnet_cidr]
   private_endpoint_network_policies_enabled = true
 }
@@ -269,7 +269,7 @@ module "cosmosdb" {
   cosmos_account_name = var.cosmos_account_name
   resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
-  vnet_id             = module.virtual_network.id
+  vnet_id             = module.virtual_network.vnet_id
   subnet_id           = module.subnet_pe.id
   tags                = var.tags
 }
