@@ -1,6 +1,6 @@
 output "resource_group_name" {
   description = "The name of the Resource Group."
-  value       = module.resource_group.name
+  value       = module.resource_group.resource_group_name
 }
 
 output "vnet_id" {

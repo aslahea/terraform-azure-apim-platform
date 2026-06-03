@@ -24,7 +24,7 @@ module "virtual_network" {
   source = "../../modules/virtual-network"
 
   vnet_name           = var.vnet_name
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   address_space       = var.vnet_address_space
   tags                = var.tags
@@ -39,7 +39,7 @@ module "subnet_apim" {
   source = "../../modules/subnet"
 
   subnet_name         = "snet-apim"
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   vnet_name           = module.virtual_network.name
   address_prefixes    = [var.apim_subnet_cidr]
 }
@@ -49,7 +49,7 @@ module "subnet_backend" {
   source = "../../modules/subnet"
 
   subnet_name         = "snet-backend"
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   vnet_name           = module.virtual_network.name
   address_prefixes    = [var.backend_subnet_cidr]
 
@@ -67,7 +67,7 @@ module "subnet_pe" {
   source = "../../modules/subnet"
 
   subnet_name                               = "snet-pe"
-  resource_group_name                       = module.resource_group.name
+  resource_group_name                       = module.resource_group.resource_group_name
   vnet_name                                 = module.virtual_network.name
   address_prefixes                          = [var.pe_subnet_cidr]
   private_endpoint_network_policies_enabled = true
@@ -82,7 +82,7 @@ module "nsg_apim" {
   source = "../../modules/network-security-group"
 
   nsg_name            = "nsg-apim"
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   tags                = var.tags
 
@@ -128,7 +128,7 @@ module "nsg_backend" {
   source = "../../modules/network-security-group"
 
   nsg_name            = "nsg-backend"
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   tags                = var.tags
 
@@ -163,7 +163,7 @@ module "nsg_pe" {
   source = "../../modules/network-security-group"
 
   nsg_name            = "nsg-pe"
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   tags                = var.tags
 
@@ -231,7 +231,7 @@ module "monitoring" {
 
   workspace_name      = var.workspace_name
   insights_name       = var.insights_name
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   tags                = var.tags
 }
@@ -243,7 +243,7 @@ module "storage_account" {
   source = "../../modules/storage-account"
 
   storage_account_name = var.storage_account_name
-  resource_group_name  = module.resource_group.name
+  resource_group_name  = module.resource_group.resource_group_name
   location             = module.resource_group.location
   tags                 = var.tags
 }
@@ -255,7 +255,7 @@ module "app_service_plan" {
   source = "../../modules/app-service-plan"
 
   plan_name           = var.plan_name
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   tags                = var.tags
 }
@@ -267,7 +267,7 @@ module "cosmosdb" {
   source = "../../modules/cosmosdb"
 
   cosmos_account_name = var.cosmos_account_name
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   vnet_id             = module.virtual_network.id
   subnet_id           = module.subnet_pe.id
@@ -281,7 +281,7 @@ module "function_app" {
   source = "../../modules/function-app"
 
   function_app_name          = var.function_app_name
-  resource_group_name        = module.resource_group.name
+  resource_group_name        = module.resource_group.resource_group_name
   location                   = module.resource_group.location
   storage_account_name       = module.storage_account.name
   storage_account_access_key = module.storage_account.primary_access_key
@@ -306,7 +306,7 @@ module "apim" {
   source = "../../modules/apim"
 
   apim_name           = var.apim_name
-  resource_group_name = module.resource_group.name
+  resource_group_name = module.resource_group.resource_group_name
   location            = module.resource_group.location
   subnet_id           = module.subnet_apim.id                             # APIM VNet integration subnet
   backend_api_url     = "https://${module.function_app.default_hostname}" # Route to Function App
